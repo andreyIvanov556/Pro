@@ -158,9 +158,7 @@ body {
   object-fit: contain;
   background: #fff;
 }
-.photo-card video {
-  background: #000;
-}
+.photo-card video { background: #000; }
 
 .comment {
   flex: 1;
@@ -180,6 +178,38 @@ body {
   left: 0;
   font-family: Georgia, serif;
   line-height: 1;
+}
+
+/* ---- Диалог из двух реплик ---- */
+.comment-dialogue {
+  flex: 1;
+  position: relative;
+  padding: 20px 20px 20px 42px;
+}
+.comment-dialogue::before {
+  content: '"';
+  font-size: 5rem;
+  color: var(--accent-soft);
+  position: absolute;
+  top: -20px;
+  left: 0;
+  font-family: Georgia, serif;
+  line-height: 1;
+}
+.comment-line {
+  font-size: 1.3rem;
+  line-height: 1.5;
+  color: var(--text);
+  font-weight: 500;
+  margin-bottom: 10px;
+}
+.comment-line:last-child { margin-bottom: 0; }
+.comment-2 {
+  color: var(--accent-dark);
+  font-style: italic;
+  padding-left: 18px;
+  border-left: 3px solid var(--accent-soft);
+  border-radius: 3px;
 }
 
 /* ---- Письмо ---- */
@@ -213,7 +243,7 @@ body {
   font-weight: 500;
 }
 
-/* ---- Финальный блок с гифкой (внутри письма) ---- */
+/* ---- Финальный блок с гифкой ---- */
 .finale {
   margin-top: 40px;
   padding-top: 30px;
@@ -262,9 +292,7 @@ body {
   object-fit: contain;
   background: #fff;
 }
-.finale-gif video {
-  background: #000;
-}
+.finale-gif video { background: #000; }
 @keyframes softPulse {
   0%, 100% { transform: scale(1);    box-shadow: var(--shadow); }
   50%      { transform: scale(1.02); box-shadow: 0 25px 70px rgba(232, 62, 140, 0.4); }
@@ -279,7 +307,27 @@ footer {
   font-weight: 500;
 }
 
-/* ---- Мобильная версия ---- */
+/* ---- Кнопка запуска музыки (фолбэк) ---- */
+.music-fallback {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  z-index: 999;
+  padding: 12px 20px;
+  border-radius: 50px;
+  border: 2px solid rgba(232, 62, 140, 0.4);
+  background: rgba(255, 255, 255, 0.92);
+  color: #3d0a24;
+  font-weight: 700;
+  font-size: 1rem;
+  box-shadow: 0 10px 30px rgba(232, 62, 140, 0.35);
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+  -webkit-tap-highlight-color: transparent;
+}
+.music-fallback:active { transform: scale(0.96); }
+
+/* ---- Мобилка ---- */
 @media (max-width: 700px) {
   .photo-item,
   .photo-item.reverse {
@@ -294,24 +342,16 @@ footer {
     border-radius: 24px;
   }
   .photo-card img,
-  .photo-card video {
-    border-radius: 16px;
-  }
+  .photo-card video { border-radius: 16px; }
   .comment {
     font-size: 1.1rem;
     padding: 10px 10px 10px 30px;
   }
-  .comment::before {
-    font-size: 3rem;
-    top: -8px;
-  }
-  .letter-card {
-    padding: 40px 25px;
-  }
-  .finale-gif {
-    max-width: 300px;
-  }
-  .finale-text br {
-    display: none;
-  }
+  .comment::before { font-size: 3rem; top: -8px; }
+  .comment-dialogue { padding: 10px 10px 10px 30px; }
+  .comment-dialogue::before { font-size: 3rem; top: -8px; }
+  .comment-line { font-size: 1.05rem; }
+  .letter-card { padding: 40px 25px; }
+  .finale-gif { max-width: 300px; }
+  .finale-text br { display: none; }
 }
