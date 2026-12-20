@@ -1,21 +1,21 @@
 const photos = [
   {
-    src: 'photos/1.jpg',
+    src: '1.jpg',
     comment1: 'Длинный ты что ахуел?',
     comment2: '- Ну хз, кто тут ещё длинный 💕'
   },
   {
-    src: 'photos/2.jpg',
+    src: '2.jpg',
     comment1: 'Первое фото ❤️',
     comment2: '- фотка была сделана без предупреждения пхпхпх'
   },
   {
-    src: 'photos/3.jpg',
+    src: '3.jpg',
     comment1: 'Тот самый вечер, который я не забуду ✨',
     comment2: '- 12 часов диалога это конечно сильно ❤️'
   },
   {
-    src: 'photos/4.mp4',
+    src: '4.mp4',
     comment1: 'Домашний вайбик 💕',
     comment2: '-  🥰'
   },
@@ -25,9 +25,9 @@ const photos = [
     comment2: '- Фоточек будет побольше ну пока так🥰 '
   },
 ];
-const finaleMedia = 'photos/finale.gif';
+const finaleMedia = 'finale.gif';
 const startDate = new Date('2026-11-22');
-const musicFile = 'music/song.mp3';
+const musicFile = 'song.mp3';
 const TARGET_VOLUME = 0.5;
 const FADE_DURATION = 2000;
 const daysEl = document.getElementById('daysCount');
