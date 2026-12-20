@@ -25,11 +25,13 @@ const photos = [
     comment2: '- Фоточек будет побольше ну пока так🥰 '
   },
 ];
+
 const finaleMedia = 'finale.gif';
 const startDate = new Date('2026-11-22');
 const musicFile = 'song.mp3';
 const TARGET_VOLUME = 0.5;
 const FADE_DURATION = 2000;
+
 const daysEl = document.getElementById('daysCount');
 const days = Math.max(
   1,
@@ -125,13 +127,20 @@ function spawnHeart() {
 setInterval(spawnHeart, 800);
 for (let i = 0; i < 10; i++) setTimeout(spawnHeart, i * 200);
 
-// Музыка — запуск при первом действии пользователя, с fade-in
+// =====================================================
+// === Музыка (исправлено для телефонов) ===============
+// =====================================================
 const audio = new Audio(musicFile);
 audio.loop = true;
 audio.volume = 0;
+audio.preload = 'auto';
+audio.setAttribute('playsinline', ''); // важно для iOS
+audio.style.display = 'none';
+document.body.appendChild(audio);      // обязательно в DOM для iOS
 
 function fadeIn() {
-  const step = TARGET_VOLUME / (FADE_DURATION / 50);
+  const steps = Math.max(1, Math.round(FADE_DURATION / 50));
+  const step = TARGET_VOLUME / steps;
   const timer = setInterval(() => {
     if (audio.volume + step >= TARGET_VOLUME) {
       audio.volume = TARGET_VOLUME;
@@ -143,17 +152,52 @@ function fadeIn() {
 }
 
 let musicStarted = false;
-function startMusicOnFirstInteraction() {
-  if (musicStarted) return;
-  musicStarted = true;
-  audio.play()
-    .then(() => fadeIn())
-    .catch(() => {});
-  document.removeEventListener('click', startMusicOnFirstInteraction);
-  document.removeEventListener('touchstart', startMusicOnFirstInteraction);
-  document.removeEventListener('keydown', startMusicOnFirstInteraction);
+let trying = false;
+let fallbackShown = false;
+
+function removeListeners() {
+  document.removeEventListener('click', onFirstGesture);
+  document.removeEventListener('touchend', onFirstGesture);
+  document.removeEventListener('pointerup', onFirstGesture);
 }
 
-document.addEventListener('click', startMusicOnFirstInteraction, { once: true });
-document.addEventListener('touchstart', startMusicOnFirstInteraction, { once: true });
-document.addEventListener('keydown', startMusicOnFirstInteraction, { once: true });
+function showMusicFallback() {
+  if (fallbackShown || musicStarted) return;
+  fallbackShown = true;
+  const btn = document.createElement('button');
+  btn.className = 'music-fallback';
+  btn.textContent = '🎵 Включить музыку';
+  btn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    tryPlayMusic();
+  });
+  document.body.appendChild(btn);
+}
+
+function tryPlayMusic() {
+  if (musicStarted || trying) return;
+  trying = true;
+  audio.play()
+    .then(() => {
+      trying = false;
+      musicStarted = true;
+      fadeIn();
+      removeListeners();
+      const fb = document.querySelector('.music-fallback');
+      if (fb) fb.remove();
+    })
+    .catch((err) => {
+      trying = false;
+      console.warn('Музыка не запустилась:', err);
+      showMusicFallback(); // покажем кнопку, если браузер заблокировал
+    });
+}
+
+function onFirstGesture(e) {
+  if (e.target && e.target.classList && e.target.classList.contains('music-fallback')) return;
+  tryPlayMusic();
+}
+
+document.addEventListener('click', onFirstGesture);
+document.addEventListener('touchend', onFirstGesture);
+document.addEventListener('pointerup', onFirstGesture);
