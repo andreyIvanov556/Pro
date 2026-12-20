@@ -1,21 +1,25 @@
+// =====================================================
+// === ✏️ МЕНЯЙ ЗДЕСЬ: список медиа и комментариев ======
+// =====================================================
+// Все файлы в папке photos/ рядом с index.html
 const photos = [
   {
-    src: '1.jpg',
+    src: 'photos/1.jpg',
     comment1: 'Длинный ты что ахуел?',
     comment2: '- Ну хз, кто тут ещё длинный 💕'
   },
   {
-    src: '2.jpg',
+    src: 'photos/2.jpg',
     comment1: 'Первое фото ❤️',
     comment2: '- фотка была сделана без предупреждения пхпхпх'
   },
   {
-    src: '3.jpg',
+    src: 'photos/3.jpg',
     comment1: 'Тот самый вечер, который я не забуду ✨',
     comment2: '- 12 часов диалога это конечно сильно ❤️'
   },
   {
-    src: '4.mp4',
+    src: 'photos/4.mp4',
     comment1: 'Домашний вайбик 💕',
     comment2: '-  🥰'
   },
@@ -26,11 +30,15 @@ const photos = [
   },
 ];
 
-const finaleMedia = 'finale.gif';
+const finaleMedia = 'photos/finale.gif';
 const startDate = new Date('2026-11-22');
-const musicFile = 'song.mp3';
+const musicFile = 'music/song.mp3';
 const TARGET_VOLUME = 0.5;
 const FADE_DURATION = 2000;
+
+// =====================================================
+// === Дальше код трогать не нужно =====================
+// =====================================================
 
 const daysEl = document.getElementById('daysCount');
 const days = Math.max(
@@ -39,7 +47,6 @@ const days = Math.max(
 );
 daysEl.textContent = days;
 
-// Определяем тип медиа по расширению
 const VIDEO_EXT = /\.(mp4|webm|mov|m4v)$/i;
 
 function buildMedia(src, alt = 'Наше фото') {
@@ -59,7 +66,6 @@ function buildMedia(src, alt = 'Наше фото') {
   return `<img src="${src}" alt="${alt}" loading="lazy">`;
 }
 
-// Собираем HTML для комментариев (1 или 2 реплики)
 function buildComments(photo) {
   if (photo.comment1 || photo.comment2) {
     return `
@@ -72,7 +78,6 @@ function buildComments(photo) {
   return `<div class="comment">${photo.comment || ''}</div>`;
 }
 
-// Рендер галереи
 const gallery = document.querySelector('.gallery');
 const directions = ['from-left', 'from-right', 'from-bottom'];
 
@@ -88,7 +93,6 @@ photos.forEach((photo, i) => {
   gallery.appendChild(item);
 });
 
-// Появление при скролле
 const observer = new IntersectionObserver(
   (entries) => {
     entries.forEach((entry) => {
@@ -103,13 +107,11 @@ const observer = new IntersectionObserver(
 
 document.querySelectorAll('.photo-item').forEach((el) => observer.observe(el));
 
-// Рендер финальной гифки/видео
 const finaleBox = document.getElementById('finaleGif');
 if (finaleBox) {
   finaleBox.innerHTML = buildMedia(finaleMedia, 'Для тебя 💕');
 }
 
-// Плавающие сердечки
 const heartsBg = document.getElementById('heartsBg');
 const emojis = ['💕', '💖', '💗', '❤️', '💝', '🌸', '🎀'];
 
@@ -123,20 +125,48 @@ function spawnHeart() {
   heartsBg.appendChild(h);
   setTimeout(() => h.remove(), 17000);
 }
-
 setInterval(spawnHeart, 800);
 for (let i = 0; i < 10; i++) setTimeout(spawnHeart, i * 200);
 
 // =====================================================
-// === Музыка (исправлено для телефонов) ===============
+// === Музыка (устойчивая к ошибкам путей) =============
 // =====================================================
-const audio = new Audio(musicFile);
+const audio = new Audio();
 audio.loop = true;
 audio.volume = 0;
 audio.preload = 'auto';
-audio.setAttribute('playsinline', ''); // важно для iOS
+audio.setAttribute('playsinline', '');
 audio.style.display = 'none';
-document.body.appendChild(audio);      // обязательно в DOM для iOS
+
+// Пробуем несколько возможных путей на случай, если файл не там
+const audioCandidates = [musicFile, 'music/song.mp3', 'song.mp3', 'photos/song.mp3'];
+let audioPathIndex = 0;
+
+function tryLoadAudio() {
+  audio.src = audioCandidates[audioPathIndex];
+  audio.load();
+}
+
+audio.addEventListener('error', () => {
+  console.warn('❌ Аудио не загрузилось по пути:', audioCandidates[audioPathIndex]);
+  audioPathIndex++;
+  if (audioPathIndex < audioCandidates.length) {
+    tryLoadAudio();
+  } else {
+    console.error('❌ Музыка не найдена ни по одному пути. Проверь, где лежит song.mp3');
+  }
+});
+
+tryLoadAudio();
+
+// Добавляем в DOM только когда body точно существует
+if (document.body) {
+  document.body.appendChild(audio);
+} else {
+  document.addEventListener('DOMContentLoaded', () => {
+    document.body.appendChild(audio);
+  });
+}
 
 function fadeIn() {
   const steps = Math.max(1, Math.round(FADE_DURATION / 50));
@@ -189,7 +219,7 @@ function tryPlayMusic() {
     .catch((err) => {
       trying = false;
       console.warn('Музыка не запустилась:', err);
-      showMusicFallback(); // покажем кнопку, если браузер заблокировал
+      showMusicFallback();
     });
 }
 
